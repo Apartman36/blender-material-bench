@@ -1,6 +1,7 @@
 # blender-material-bench
 
-[![CI](https://img.shields.io/badge/CI-pytest%20%2B%20ruff-brightgreen)](#quick-start)
+[![CI](https://github.com/Apartman36/blender-material-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/Apartman36/blender-material-bench/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Apartman36/blender-material-bench)](https://github.com/Apartman36/blender-material-bench/releases/latest)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
