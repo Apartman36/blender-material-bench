@@ -1,0 +1,1282 @@
+{
+  "$defs": {
+    "Assumption": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        },
+        "needs_review": {
+          "default": true,
+          "title": "Needs Review",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "reason",
+        "confidence"
+      ],
+      "title": "Assumption",
+      "type": "object"
+    },
+    "Box": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "$ref": "#/$defs/SourceEvidence"
+        },
+        "field_provenance": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SourceEvidence"
+          },
+          "title": "Field Provenance",
+          "type": "object"
+        },
+        "id": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "wall",
+            "floor",
+            "ceiling",
+            "window",
+            "door",
+            "fixed",
+            "furniture",
+            "kitchen"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "collection": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Collection",
+          "type": "string"
+        },
+        "role": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Role",
+          "type": "string"
+        },
+        "hide_in_plan": {
+          "default": false,
+          "title": "Hide In Plan",
+          "type": "boolean"
+        },
+        "collision_check": {
+          "default": false,
+          "title": "Collision Check",
+          "type": "boolean"
+        },
+        "cutouts": {
+          "items": {
+            "$ref": "#/$defs/Cutout"
+          },
+          "title": "Cutouts",
+          "type": "array"
+        },
+        "kind": {
+          "const": "box",
+          "title": "Kind",
+          "type": "string"
+        },
+        "center_mm": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Center Mm",
+          "type": "array"
+        },
+        "size_mm": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Size Mm",
+          "type": "array"
+        },
+        "rotation_deg": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Rotation Deg",
+          "type": "array"
+        },
+        "scale": {
+          "default": [
+            1,
+            1,
+            1
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Scale",
+          "type": "array"
+        }
+      },
+      "required": [
+        "provenance",
+        "id",
+        "category",
+        "collection",
+        "role",
+        "kind",
+        "center_mm",
+        "size_mm"
+      ],
+      "title": "Box",
+      "type": "object"
+    },
+    "Cutout": {
+      "additionalProperties": false,
+      "properties": {
+        "center_mm": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Center Mm",
+          "type": "array"
+        },
+        "size_mm": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Size Mm",
+          "type": "array"
+        },
+        "rotation_deg": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Rotation Deg",
+          "type": "array"
+        }
+      },
+      "required": [
+        "center_mm",
+        "size_mm"
+      ],
+      "title": "Cutout",
+      "type": "object"
+    },
+    "Cylinder": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "$ref": "#/$defs/SourceEvidence"
+        },
+        "field_provenance": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SourceEvidence"
+          },
+          "title": "Field Provenance",
+          "type": "object"
+        },
+        "id": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "wall",
+            "floor",
+            "ceiling",
+            "window",
+            "door",
+            "fixed",
+            "furniture",
+            "kitchen"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "collection": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Collection",
+          "type": "string"
+        },
+        "role": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Role",
+          "type": "string"
+        },
+        "hide_in_plan": {
+          "default": false,
+          "title": "Hide In Plan",
+          "type": "boolean"
+        },
+        "collision_check": {
+          "default": false,
+          "title": "Collision Check",
+          "type": "boolean"
+        },
+        "cutouts": {
+          "items": {
+            "$ref": "#/$defs/Cutout"
+          },
+          "title": "Cutouts",
+          "type": "array"
+        },
+        "kind": {
+          "const": "cylinder",
+          "title": "Kind",
+          "type": "string"
+        },
+        "center_mm": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Center Mm",
+          "type": "array"
+        },
+        "radius_mm": {
+          "exclusiveMinimum": 0,
+          "title": "Radius Mm",
+          "type": "number"
+        },
+        "depth_mm": {
+          "exclusiveMinimum": 0,
+          "title": "Depth Mm",
+          "type": "number"
+        },
+        "rotation_deg": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Rotation Deg",
+          "type": "array"
+        },
+        "scale": {
+          "default": [
+            1,
+            1,
+            1
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Scale",
+          "type": "array"
+        },
+        "segments": {
+          "default": 64,
+          "maximum": 256,
+          "minimum": 12,
+          "title": "Segments",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "provenance",
+        "id",
+        "category",
+        "collection",
+        "role",
+        "kind",
+        "center_mm",
+        "radius_mm",
+        "depth_mm"
+      ],
+      "title": "Cylinder",
+      "type": "object"
+    },
+    "DimensionFact": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "$ref": "#/$defs/SourceEvidence"
+        },
+        "field_provenance": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SourceEvidence"
+          },
+          "title": "Field Provenance",
+          "type": "object"
+        },
+        "id": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "unit": {
+          "default": "mm",
+          "enum": [
+            "mm",
+            "m2"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provenance",
+        "id",
+        "value"
+      ],
+      "title": "DimensionFact",
+      "type": "object"
+    },
+    "Endpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "object_id": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Object Id",
+          "type": "string"
+        },
+        "edge": {
+          "enum": [
+            "min",
+            "max",
+            "center"
+          ],
+          "title": "Edge",
+          "type": "string"
+        },
+        "axis": {
+          "enum": [
+            0,
+            1,
+            2
+          ],
+          "title": "Axis",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "object_id",
+        "edge",
+        "axis"
+      ],
+      "title": "Endpoint",
+      "type": "object"
+    },
+    "KitchenRun": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "$ref": "#/$defs/SourceEvidence"
+        },
+        "field_provenance": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SourceEvidence"
+          },
+          "title": "Field Provenance",
+          "type": "object"
+        },
+        "id": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "entity_ids": {
+          "items": {
+            "maxLength": 100,
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Entity Ids",
+          "type": "array"
+        },
+        "path_mm": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 2,
+          "title": "Path Mm",
+          "type": "array"
+        }
+      },
+      "required": [
+        "provenance",
+        "id",
+        "entity_ids",
+        "path_mm"
+      ],
+      "title": "KitchenRun",
+      "type": "object"
+    },
+    "Measurement": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "gap",
+            "diagonal"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "pairs": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "$ref": "#/$defs/Endpoint"
+              },
+              {
+                "$ref": "#/$defs/Endpoint"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Pairs",
+          "type": "array"
+        },
+        "expected_mm": {
+          "title": "Expected Mm",
+          "type": "number"
+        },
+        "tolerance_mm": {
+          "default": 0.1,
+          "exclusiveMinimum": 0,
+          "title": "Tolerance Mm",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "pairs",
+        "expected_mm"
+      ],
+      "title": "Measurement",
+      "type": "object"
+    },
+    "Opening": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "$ref": "#/$defs/SourceEvidence"
+        },
+        "field_provenance": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SourceEvidence"
+          },
+          "title": "Field Provenance",
+          "type": "object"
+        },
+        "id": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "window",
+            "door",
+            "passage"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "center_mm": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Center Mm",
+          "type": "array"
+        },
+        "size_mm": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Size Mm",
+          "type": "array"
+        },
+        "rotation_deg": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Rotation Deg",
+          "type": "array"
+        },
+        "mode": {
+          "enum": [
+            "cut_wall",
+            "presegmented"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "wall_ids": {
+          "items": {
+            "maxLength": 100,
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+            "type": "string"
+          },
+          "title": "Wall Ids",
+          "type": "array"
+        },
+        "representation_ids": {
+          "items": {
+            "maxLength": 100,
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+            "type": "string"
+          },
+          "title": "Representation Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "provenance",
+        "id",
+        "type",
+        "center_mm",
+        "size_mm",
+        "mode",
+        "wall_ids"
+      ],
+      "title": "Opening",
+      "type": "object"
+    },
+    "Prism": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "$ref": "#/$defs/SourceEvidence"
+        },
+        "field_provenance": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SourceEvidence"
+          },
+          "title": "Field Provenance",
+          "type": "object"
+        },
+        "id": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "wall",
+            "floor",
+            "ceiling",
+            "window",
+            "door",
+            "fixed",
+            "furniture",
+            "kitchen"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "collection": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Collection",
+          "type": "string"
+        },
+        "role": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Role",
+          "type": "string"
+        },
+        "hide_in_plan": {
+          "default": false,
+          "title": "Hide In Plan",
+          "type": "boolean"
+        },
+        "collision_check": {
+          "default": false,
+          "title": "Collision Check",
+          "type": "boolean"
+        },
+        "cutouts": {
+          "items": {
+            "$ref": "#/$defs/Cutout"
+          },
+          "title": "Cutouts",
+          "type": "array"
+        },
+        "kind": {
+          "const": "prism",
+          "title": "Kind",
+          "type": "string"
+        },
+        "polygon_mm": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 3,
+          "title": "Polygon Mm",
+          "type": "array"
+        },
+        "bottom_mm": {
+          "title": "Bottom Mm",
+          "type": "number"
+        },
+        "top_mm": {
+          "title": "Top Mm",
+          "type": "number"
+        }
+      },
+      "required": [
+        "provenance",
+        "id",
+        "category",
+        "collection",
+        "role",
+        "kind",
+        "polygon_mm",
+        "bottom_mm",
+        "top_mm"
+      ],
+      "title": "Prism",
+      "type": "object"
+    },
+    "Room": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "$ref": "#/$defs/SourceEvidence"
+        },
+        "field_provenance": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SourceEvidence"
+          },
+          "title": "Field Provenance",
+          "type": "object"
+        },
+        "id": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "polygon_mm": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 3,
+          "title": "Polygon Mm",
+          "type": "array"
+        },
+        "nonusable_rects_mm": {
+          "items": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Nonusable Rects Mm",
+          "type": "array"
+        },
+        "expected_area_m2": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Area M2"
+        },
+        "area_tolerance_m2": {
+          "default": 1e-05,
+          "exclusiveMinimum": 0,
+          "title": "Area Tolerance M2",
+          "type": "number"
+        },
+        "source_area_m2": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Area M2"
+        }
+      },
+      "required": [
+        "provenance",
+        "id",
+        "polygon_mm"
+      ],
+      "title": "Room",
+      "type": "object"
+    },
+    "SourceEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "SOURCE_TRUTH",
+            "INFERRED",
+            "ASSUMED",
+            "MANUAL_OVERRIDE"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "pages": {
+          "items": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "title": "Pages",
+          "type": "array"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        },
+        "assumption": {
+          "title": "Assumption",
+          "type": "boolean"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "file",
+        "label",
+        "method",
+        "confidence",
+        "assumption"
+      ],
+      "title": "SourceEvidence",
+      "type": "object"
+    },
+    "Wall": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "$ref": "#/$defs/SourceEvidence"
+        },
+        "field_provenance": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SourceEvidence"
+          },
+          "title": "Field Provenance",
+          "type": "object"
+        },
+        "id": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "category": {
+          "const": "wall",
+          "default": "wall",
+          "title": "Category",
+          "type": "string"
+        },
+        "collection": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Collection",
+          "type": "string"
+        },
+        "role": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Role",
+          "type": "string"
+        },
+        "hide_in_plan": {
+          "default": false,
+          "title": "Hide In Plan",
+          "type": "boolean"
+        },
+        "collision_check": {
+          "default": false,
+          "title": "Collision Check",
+          "type": "boolean"
+        },
+        "cutouts": {
+          "items": {
+            "$ref": "#/$defs/Cutout"
+          },
+          "title": "Cutouts",
+          "type": "array"
+        },
+        "kind": {
+          "const": "wall",
+          "title": "Kind",
+          "type": "string"
+        },
+        "start_mm": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Start Mm",
+          "type": "array"
+        },
+        "end_mm": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "End Mm",
+          "type": "array"
+        },
+        "thickness_mm": {
+          "exclusiveMinimum": 0,
+          "title": "Thickness Mm",
+          "type": "number"
+        },
+        "height_mm": {
+          "exclusiveMinimum": 0,
+          "title": "Height Mm",
+          "type": "number"
+        },
+        "base_mm": {
+          "default": 0,
+          "title": "Base Mm",
+          "type": "number"
+        }
+      },
+      "required": [
+        "provenance",
+        "id",
+        "collection",
+        "role",
+        "kind",
+        "start_mm",
+        "end_mm",
+        "thickness_mm",
+        "height_mm"
+      ],
+      "title": "Wall",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "provenance": {
+      "$ref": "#/$defs/SourceEvidence"
+    },
+    "field_provenance": {
+      "additionalProperties": {
+        "$ref": "#/$defs/SourceEvidence"
+      },
+      "title": "Field Provenance",
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "project_id": {
+      "maxLength": 100,
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+      "title": "Project Id",
+      "type": "string"
+    },
+    "units": {
+      "const": "mm",
+      "title": "Units",
+      "type": "string"
+    },
+    "coordinates": {
+      "const": "X_RIGHT_Y_FORWARD_Z_UP",
+      "title": "Coordinates",
+      "type": "string"
+    },
+    "origin_description": {
+      "title": "Origin Description",
+      "type": "string"
+    },
+    "ceiling_height_mm": {
+      "exclusiveMinimum": 0,
+      "title": "Ceiling Height Mm",
+      "type": "number"
+    },
+    "metadata": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Metadata",
+      "type": "object"
+    },
+    "entities": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "box": "#/$defs/Box",
+            "cylinder": "#/$defs/Cylinder",
+            "prism": "#/$defs/Prism",
+            "wall": "#/$defs/Wall"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Box"
+          },
+          {
+            "$ref": "#/$defs/Wall"
+          },
+          {
+            "$ref": "#/$defs/Prism"
+          },
+          {
+            "$ref": "#/$defs/Cylinder"
+          }
+        ]
+      },
+      "minItems": 1,
+      "title": "Entities",
+      "type": "array"
+    },
+    "openings": {
+      "items": {
+        "$ref": "#/$defs/Opening"
+      },
+      "title": "Openings",
+      "type": "array"
+    },
+    "rooms": {
+      "items": {
+        "$ref": "#/$defs/Room"
+      },
+      "title": "Rooms",
+      "type": "array"
+    },
+    "kitchen_runs": {
+      "items": {
+        "$ref": "#/$defs/KitchenRun"
+      },
+      "title": "Kitchen Runs",
+      "type": "array"
+    },
+    "dimensions": {
+      "items": {
+        "$ref": "#/$defs/DimensionFact"
+      },
+      "title": "Dimensions",
+      "type": "array"
+    },
+    "assumptions": {
+      "items": {
+        "$ref": "#/$defs/Assumption"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "measurements": {
+      "items": {
+        "$ref": "#/$defs/Measurement"
+      },
+      "title": "Measurements",
+      "type": "array"
+    }
+  },
+  "required": [
+    "provenance",
+    "schema_version",
+    "project_id",
+    "units",
+    "coordinates",
+    "origin_description",
+    "ceiling_height_mm",
+    "entities"
+  ],
+  "title": "GeometrySpec",
+  "type": "object"
+}

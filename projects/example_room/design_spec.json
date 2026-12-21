@@ -1,0 +1,301 @@
+{
+  "provenance": {
+    "status": "ASSUMED",
+    "file": "synthetic_example",
+    "pages": [],
+    "label": "Illustrative apartment #2 starter",
+    "method": "manual_spec",
+    "confidence": "high",
+    "assumption": true,
+    "notes": "Synthetic dimensions, not a real client plan."
+  },
+  "field_provenance": {},
+  "schema_version": "1.0",
+  "project_id": "example_room",
+  "materials": [
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "MAT_WALL_WARM_PLASTER",
+      "color_srgb": "E8E2D8",
+      "roughness": 0.85,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "pattern": "solid",
+      "appearance": "approximate",
+      "catalog_ids": [
+        "cat_paint_warm_plaster"
+      ]
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "MAT_WALL_SAGE_CLAY",
+      "color_srgb": "B8C2B4",
+      "roughness": 0.82,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "pattern": "solid",
+      "appearance": "approximate",
+      "catalog_ids": [
+        "cat_paint_sage_clay"
+      ]
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "MAT_FLOOR_LIGHT_OAK",
+      "color_srgb": "C4A47C",
+      "roughness": 0.45,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "pattern": "oak",
+      "appearance": "approximate",
+      "catalog_ids": [
+        "cat_floor_light_oak"
+      ]
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "MAT_FLOOR_SMOKED_WALNUT",
+      "color_srgb": "5A4332",
+      "roughness": 0.35,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "pattern": "oak",
+      "appearance": "approximate",
+      "catalog_ids": []
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "MAT_FLOOR_LIMESTONE",
+      "color_srgb": "BDB5A8",
+      "roughness": 0.55,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "pattern": "stone",
+      "appearance": "approximate",
+      "catalog_ids": []
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "MAT_CEILING_MATTE",
+      "color_srgb": "F5F3EF",
+      "roughness": 0.92,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "pattern": "solid",
+      "appearance": "approximate",
+      "catalog_ids": []
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "MAT_WINDOW_GLASS",
+      "color_srgb": "D8E8F0",
+      "roughness": 0.08,
+      "metallic": 0.0,
+      "transmission": 0.85,
+      "pattern": "solid",
+      "appearance": "approximate",
+      "catalog_ids": []
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "MAT_SOFA_OATMEAL",
+      "color_srgb": "CFC6B8",
+      "roughness": 0.85,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "pattern": "textile",
+      "appearance": "approximate",
+      "catalog_ids": []
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "MAT_SOFA_DEEP_TEAL",
+      "color_srgb": "245A66",
+      "roughness": 0.78,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "pattern": "textile",
+      "appearance": "approximate",
+      "catalog_ids": [
+        "cat_textile_deep_teal"
+      ]
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "MAT_SOFA_TERRACOTTA",
+      "color_srgb": "B55D42",
+      "roughness": 0.82,
+      "metallic": 0.0,
+      "transmission": 0.0,
+      "pattern": "textile",
+      "appearance": "approximate",
+      "catalog_ids": []
+    }
+  ],
+  "assignments": {
+    "wall": "MAT_WALL_WARM_PLASTER",
+    "floor": "MAT_FLOOR_LIGHT_OAK",
+    "ceiling": "MAT_CEILING_MATTE",
+    "window": "MAT_WINDOW_GLASS",
+    "furniture": "MAT_SOFA_OATMEAL"
+  },
+  "surface_bands": [],
+  "scenarios": [
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "warm_neutral",
+      "label": "Warm neutral baseline",
+      "overrides": {}
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "deep_teal_walnut",
+      "label": "Deep teal sofa with smoked walnut floor and sage clay walls",
+      "overrides": {
+        "wall": "MAT_WALL_SAGE_CLAY",
+        "floor": "MAT_FLOOR_SMOKED_WALNUT",
+        "furniture": "MAT_SOFA_DEEP_TEAL"
+      }
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "terracotta_stone",
+      "label": "Terracotta sofa with limestone floor",
+      "overrides": {
+        "floor": "MAT_FLOOR_LIMESTONE",
+        "furniture": "MAT_SOFA_TERRACOTTA"
+      }
+    }
+  ],
+  "textile_direction": "Matte woven upholstery with soft neutral contrast"
+}

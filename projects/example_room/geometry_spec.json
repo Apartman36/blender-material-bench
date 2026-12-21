@@ -1,0 +1,478 @@
+{
+  "provenance": {
+    "status": "ASSUMED",
+    "file": "synthetic_example",
+    "pages": [],
+    "label": "Illustrative apartment #2 starter",
+    "method": "manual_spec",
+    "confidence": "high",
+    "assumption": true,
+    "notes": "Synthetic dimensions, not a real client plan."
+  },
+  "field_provenance": {},
+  "schema_version": "1.0",
+  "project_id": "example_room",
+  "units": "mm",
+  "coordinates": "X_RIGHT_Y_FORWARD_Z_UP",
+  "origin_description": "Southwest interior floor corner",
+  "ceiling_height_mm": 2800.0,
+  "metadata": {},
+  "entities": [
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "wall_south",
+      "category": "wall",
+      "collection": "ARCH",
+      "role": "wall",
+      "hide_in_plan": false,
+      "collision_check": false,
+      "cutouts": [],
+      "kind": "wall",
+      "start_mm": [
+        0.0,
+        -100.0
+      ],
+      "end_mm": [
+        5000.0,
+        -100.0
+      ],
+      "thickness_mm": 200.0,
+      "height_mm": 2800.0,
+      "base_mm": 0.0
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "wall_north",
+      "category": "wall",
+      "collection": "ARCH",
+      "role": "wall",
+      "hide_in_plan": false,
+      "collision_check": false,
+      "cutouts": [],
+      "kind": "wall",
+      "start_mm": [
+        0.0,
+        4100.0
+      ],
+      "end_mm": [
+        5000.0,
+        4100.0
+      ],
+      "thickness_mm": 200.0,
+      "height_mm": 2800.0,
+      "base_mm": 0.0
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "wall_west",
+      "category": "wall",
+      "collection": "ARCH",
+      "role": "wall",
+      "hide_in_plan": false,
+      "collision_check": false,
+      "cutouts": [],
+      "kind": "wall",
+      "start_mm": [
+        -100.0,
+        -200.0
+      ],
+      "end_mm": [
+        -100.0,
+        4200.0
+      ],
+      "thickness_mm": 200.0,
+      "height_mm": 2800.0,
+      "base_mm": 0.0
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "wall_east",
+      "category": "wall",
+      "collection": "ARCH",
+      "role": "wall",
+      "hide_in_plan": false,
+      "collision_check": false,
+      "cutouts": [],
+      "kind": "wall",
+      "start_mm": [
+        5100.0,
+        -200.0
+      ],
+      "end_mm": [
+        5100.0,
+        4200.0
+      ],
+      "thickness_mm": 200.0,
+      "height_mm": 2800.0,
+      "base_mm": 0.0
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "floor",
+      "category": "floor",
+      "collection": "ARCH",
+      "role": "floor",
+      "hide_in_plan": false,
+      "collision_check": false,
+      "cutouts": [],
+      "kind": "prism",
+      "polygon_mm": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          5000.0,
+          0.0
+        ],
+        [
+          5000.0,
+          4000.0
+        ],
+        [
+          0.0,
+          4000.0
+        ]
+      ],
+      "bottom_mm": -100.0,
+      "top_mm": 0.0
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "ceiling",
+      "category": "ceiling",
+      "collection": "ARCH",
+      "role": "ceiling",
+      "hide_in_plan": true,
+      "collision_check": false,
+      "cutouts": [],
+      "kind": "prism",
+      "polygon_mm": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          5000.0,
+          0.0
+        ],
+        [
+          5000.0,
+          4000.0
+        ],
+        [
+          0.0,
+          4000.0
+        ]
+      ],
+      "bottom_mm": 2800.0,
+      "top_mm": 2900.0
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "window_pane",
+      "category": "window",
+      "collection": "CONTENTS",
+      "role": "window",
+      "hide_in_plan": false,
+      "collision_check": false,
+      "cutouts": [],
+      "kind": "box",
+      "center_mm": [
+        2500.0,
+        4100.0,
+        1550.0
+      ],
+      "size_mm": [
+        1760.0,
+        20.0,
+        1260.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "sofa",
+      "category": "furniture",
+      "collection": "CONTENTS",
+      "role": "furniture",
+      "hide_in_plan": false,
+      "collision_check": true,
+      "cutouts": [],
+      "kind": "box",
+      "center_mm": [
+        1000.0,
+        2500.0,
+        400.0
+      ],
+      "size_mm": [
+        800.0,
+        1800.0,
+        800.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "openings": [
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "door_opening",
+      "type": "door",
+      "center_mm": [
+        1000.0,
+        -100.0,
+        1050.0
+      ],
+      "size_mm": [
+        900.0,
+        220.0,
+        2100.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mode": "cut_wall",
+      "wall_ids": [
+        "wall_south"
+      ],
+      "representation_ids": []
+    },
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "window_opening",
+      "type": "window",
+      "center_mm": [
+        2500.0,
+        4100.0,
+        1550.0
+      ],
+      "size_mm": [
+        1800.0,
+        220.0,
+        1300.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mode": "cut_wall",
+      "wall_ids": [
+        "wall_north"
+      ],
+      "representation_ids": [
+        "window_pane"
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "provenance": {
+        "status": "ASSUMED",
+        "file": "synthetic_example",
+        "pages": [],
+        "label": "Illustrative apartment #2 starter",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": true,
+        "notes": "Synthetic dimensions, not a real client plan."
+      },
+      "field_provenance": {},
+      "id": "main",
+      "polygon_mm": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          5000.0,
+          0.0
+        ],
+        [
+          5000.0,
+          4000.0
+        ],
+        [
+          0.0,
+          4000.0
+        ]
+      ],
+      "nonusable_rects_mm": [],
+      "expected_area_m2": 20.0,
+      "area_tolerance_m2": 1e-05,
+      "source_area_m2": 20.0
+    }
+  ],
+  "kitchen_runs": [],
+  "dimensions": [
+    {
+      "provenance": {
+        "status": "SOURCE_TRUTH",
+        "file": "synthetic_example",
+        "pages": [
+          1
+        ],
+        "label": "Synthetic room interior dimensions",
+        "method": "manual_spec",
+        "confidence": "high",
+        "assumption": false,
+        "notes": "Synthetic 5000x4000x2800 mm reference room."
+      },
+      "field_provenance": {},
+      "id": "dim.room.width",
+      "value": 5000.0,
+      "unit": "mm"
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "assumption.sofa_height",
+      "text": "Synthetic sofa height assumed at 800 mm",
+      "reason": "Illustrative synthetic furniture placeholder",
+      "confidence": "high",
+      "needs_review": false
+    }
+  ],
+  "measurements": [
+    {
+      "id": "meas.sofa.depth",
+      "kind": "gap",
+      "pairs": [
+        [
+          {
+            "object_id": "sofa",
+            "edge": "min",
+            "axis": 0
+          },
+          {
+            "object_id": "sofa",
+            "edge": "max",
+            "axis": 0
+          }
+        ]
+      ],
+      "expected_mm": 800.0,
+      "tolerance_mm": 5.0
+    }
+  ]
+}

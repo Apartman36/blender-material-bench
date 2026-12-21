@@ -1,0 +1,136 @@
+{
+  "$defs": {
+    "Change": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "$ref": "#/$defs/SourceEvidence"
+        },
+        "field_provenance": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SourceEvidence"
+          },
+          "title": "Field Provenance",
+          "type": "object"
+        },
+        "target": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Target",
+          "type": "string"
+        },
+        "property": {
+          "const": "material",
+          "title": "Property",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provenance",
+        "target",
+        "property",
+        "value"
+      ],
+      "title": "Change",
+      "type": "object"
+    },
+    "SourceEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "SOURCE_TRUTH",
+            "INFERRED",
+            "ASSUMED",
+            "MANUAL_OVERRIDE"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "pages": {
+          "items": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "title": "Pages",
+          "type": "array"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        },
+        "assumption": {
+          "title": "Assumption",
+          "type": "boolean"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "file",
+        "label",
+        "method",
+        "confidence",
+        "assumption"
+      ],
+      "title": "SourceEvidence",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "project_id": {
+      "maxLength": 100,
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+      "title": "Project Id",
+      "type": "string"
+    },
+    "changes": {
+      "items": {
+        "$ref": "#/$defs/Change"
+      },
+      "minItems": 1,
+      "title": "Changes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "changes"
+  ],
+  "title": "ChangeSet",
+  "type": "object"
+}

@@ -1,0 +1,182 @@
+{
+  "schema_version": "1.0",
+  "source_system": "synthetic_catalog",
+  "entries": [
+    {
+      "id": "cat_paint_warm_plaster",
+      "kind": "PaintColor",
+      "name": "Warm Plaster Matte",
+      "code": "SYN-101",
+      "vendor": "Synthetic Coatings",
+      "evidence": [
+        {
+          "status": "SOURCE_TRUTH",
+          "file": "synthetic_example",
+          "pages": [
+            1
+          ],
+          "label": "Synthetic room interior dimensions",
+          "method": "manual_spec",
+          "confidence": "high",
+          "assumption": false,
+          "notes": "Synthetic 5000x4000x2800 mm reference room."
+        }
+      ],
+      "appearance": {
+        "id": "MAT_WALL_WARM_PLASTER",
+        "color_srgb": "E8E2D8",
+        "roughness": 0.85,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "pattern": "solid",
+        "appearance": "approximate",
+        "provenance": {
+          "status": "ASSUMED",
+          "file": "synthetic_example",
+          "pages": [],
+          "label": "Illustrative apartment #2 starter",
+          "method": "manual_spec",
+          "confidence": "high",
+          "assumption": true,
+          "notes": "Synthetic dimensions, not a real client plan."
+        }
+      },
+      "related_ids": [
+        "cat_floor_light_oak"
+      ],
+      "license": "text_reference_only",
+      "notes": "Synthetic matte wall paint sample for unit tests."
+    },
+    {
+      "id": "cat_paint_sage_clay",
+      "kind": "PaintColor",
+      "name": "Sage Clay Matte",
+      "code": "SYN-102",
+      "vendor": "Synthetic Coatings",
+      "evidence": [
+        {
+          "status": "SOURCE_TRUTH",
+          "file": "synthetic_example",
+          "pages": [
+            1
+          ],
+          "label": "Synthetic room interior dimensions",
+          "method": "manual_spec",
+          "confidence": "high",
+          "assumption": false,
+          "notes": "Synthetic 5000x4000x2800 mm reference room."
+        }
+      ],
+      "appearance": {
+        "id": "MAT_WALL_SAGE_CLAY",
+        "color_srgb": "B8C2B4",
+        "roughness": 0.82,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "pattern": "solid",
+        "appearance": "approximate",
+        "provenance": {
+          "status": "ASSUMED",
+          "file": "synthetic_example",
+          "pages": [],
+          "label": "Illustrative apartment #2 starter",
+          "method": "manual_spec",
+          "confidence": "high",
+          "assumption": true,
+          "notes": "Synthetic dimensions, not a real client plan."
+        }
+      },
+      "related_ids": [
+        "cat_textile_deep_teal"
+      ],
+      "license": "text_reference_only",
+      "notes": "Synthetic sage wall tone."
+    },
+    {
+      "id": "cat_floor_light_oak",
+      "kind": "Material",
+      "name": "Light Brushed Oak",
+      "code": "SYN-201",
+      "vendor": "Synthetic Timber",
+      "evidence": [
+        {
+          "status": "SOURCE_TRUTH",
+          "file": "synthetic_example",
+          "pages": [
+            1
+          ],
+          "label": "Synthetic room interior dimensions",
+          "method": "manual_spec",
+          "confidence": "high",
+          "assumption": false,
+          "notes": "Synthetic 5000x4000x2800 mm reference room."
+        }
+      ],
+      "appearance": {
+        "id": "MAT_FLOOR_LIGHT_OAK",
+        "color_srgb": "C4A47C",
+        "roughness": 0.45,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "pattern": "oak",
+        "appearance": "approximate",
+        "provenance": {
+          "status": "ASSUMED",
+          "file": "synthetic_example",
+          "pages": [],
+          "label": "Illustrative apartment #2 starter",
+          "method": "manual_spec",
+          "confidence": "high",
+          "assumption": true,
+          "notes": "Synthetic dimensions, not a real client plan."
+        }
+      },
+      "related_ids": [],
+      "license": "CC0",
+      "notes": "Synthetic oak flooring finish."
+    },
+    {
+      "id": "cat_textile_deep_teal",
+      "kind": "Material",
+      "name": "Deep Teal Woven Textile",
+      "code": "SYN-301",
+      "vendor": "Synthetic Textiles",
+      "evidence": [
+        {
+          "status": "SOURCE_TRUTH",
+          "file": "synthetic_example",
+          "pages": [
+            1
+          ],
+          "label": "Synthetic room interior dimensions",
+          "method": "manual_spec",
+          "confidence": "high",
+          "assumption": false,
+          "notes": "Synthetic 5000x4000x2800 mm reference room."
+        }
+      ],
+      "appearance": {
+        "id": "MAT_SOFA_DEEP_TEAL",
+        "color_srgb": "245A66",
+        "roughness": 0.78,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "pattern": "textile",
+        "appearance": "approximate",
+        "provenance": {
+          "status": "ASSUMED",
+          "file": "synthetic_example",
+          "pages": [],
+          "label": "Illustrative apartment #2 starter",
+          "method": "manual_spec",
+          "confidence": "high",
+          "assumption": true,
+          "notes": "Synthetic dimensions, not a real client plan."
+        }
+      },
+      "related_ids": [],
+      "license": "text_reference_only",
+      "notes": "Synthetic upholstery finish."
+    }
+  ]
+}

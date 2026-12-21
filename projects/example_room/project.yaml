@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "project_id": "example_room",
+  "geometry": "geometry_spec.json",
+  "design": "design_spec.json",
+  "baseline": null,
+  "output_root": "../../outputs",
+  "default_scenario": "warm_neutral",
+  "cameras": [
+    {
+      "id": "CAM_INTERIOR",
+      "position_mm": [
+        4400.0,
+        500.0,
+        1500.0
+      ],
+      "target_mm": [
+        1400.0,
+        2700.0,
+        1000.0
+      ],
+      "lens_mm": 28.0
+    }
+  ],
+  "lights": [
+    {
+      "id": "LIGHT_CEILING",
+      "position_mm": [
+        2500.0,
+        2000.0,
+        2650.0
+      ],
+      "target_mm": [
+        2200.0,
+        2200.0,
+        0.0
+      ],
+      "power_w": 220.0,
+      "size_mm": 1600.0,
+      "color": [
+        1.0,
+        0.96,
+        0.9
+      ]
+    },
+    {
+      "id": "LIGHT_WINDOW",
+      "position_mm": [
+        2500.0,
+        3850.0,
+        1550.0
+      ],
+      "target_mm": [
+        1500.0,
+        2200.0,
+        800.0
+      ],
+      "power_w": 300.0,
+      "size_mm": 1500.0,
+      "size_y_mm": 1100.0,
+      "color": [
+        0.92,
+        0.96,
+        1.0
+      ]
+    }
+  ]
+}

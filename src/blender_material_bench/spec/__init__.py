@@ -1,0 +1,1 @@
+"""Versioned, strict input contracts."""

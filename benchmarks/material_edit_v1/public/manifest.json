@@ -1,0 +1,19 @@
+{
+  "benchmark_id": "MEB-v1",
+  "benchmark_version": "MEB-v1.0.0",
+  "task_count": 1,
+  "baseline_scene": "baseline.blend",
+  "reference_image": "reference.png",
+  "scored_camera": "VIEW_04_REVERSE",
+  "blender_version": "5.2.1 LTS",
+  "render_engine": "CYCLES",
+  "resolution": [1200, 900],
+  "samples": 32,
+  "seed": 7422,
+  "denoising": true,
+  "view_transform": "AgX",
+  "look": "AgX - Medium High Contrast",
+  "exposure": -0.8,
+  "max_scored_contestant_renders": 2,
+  "required_outputs": ["iteration_01.blend", "iteration_01.png", "iteration_02.png", "final.blend", "run_report.md", "run_manifest.json"]
+}

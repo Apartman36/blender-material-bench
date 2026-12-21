@@ -1,0 +1,346 @@
+{
+  "$defs": {
+    "Material": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "$ref": "#/$defs/SourceEvidence"
+        },
+        "field_provenance": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SourceEvidence"
+          },
+          "title": "Field Provenance",
+          "type": "object"
+        },
+        "id": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "color_srgb": {
+          "pattern": "^[0-9A-Fa-f]{6}$",
+          "title": "Color Srgb",
+          "type": "string"
+        },
+        "roughness": {
+          "default": 0.6,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Roughness",
+          "type": "number"
+        },
+        "metallic": {
+          "default": 0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Metallic",
+          "type": "number"
+        },
+        "transmission": {
+          "default": 0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Transmission",
+          "type": "number"
+        },
+        "pattern": {
+          "default": "solid",
+          "enum": [
+            "solid",
+            "oak",
+            "stone",
+            "marble",
+            "textile"
+          ],
+          "title": "Pattern",
+          "type": "string"
+        },
+        "appearance": {
+          "const": "approximate",
+          "default": "approximate",
+          "title": "Appearance",
+          "type": "string"
+        },
+        "catalog_ids": {
+          "items": {
+            "maxLength": 100,
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+            "type": "string"
+          },
+          "title": "Catalog Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "provenance",
+        "id",
+        "color_srgb"
+      ],
+      "title": "Material",
+      "type": "object"
+    },
+    "Scenario": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "$ref": "#/$defs/SourceEvidence"
+        },
+        "field_provenance": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SourceEvidence"
+          },
+          "title": "Field Provenance",
+          "type": "object"
+        },
+        "id": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "overrides": {
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_.-]*$": {
+              "maxLength": 100,
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 100
+          },
+          "title": "Overrides",
+          "type": "object"
+        }
+      },
+      "required": [
+        "provenance",
+        "id",
+        "label",
+        "overrides"
+      ],
+      "title": "Scenario",
+      "type": "object"
+    },
+    "SourceEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "SOURCE_TRUTH",
+            "INFERRED",
+            "ASSUMED",
+            "MANUAL_OVERRIDE"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "pages": {
+          "items": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "title": "Pages",
+          "type": "array"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        },
+        "assumption": {
+          "title": "Assumption",
+          "type": "boolean"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "file",
+        "label",
+        "method",
+        "confidence",
+        "assumption"
+      ],
+      "title": "SourceEvidence",
+      "type": "object"
+    },
+    "SurfaceBand": {
+      "additionalProperties": false,
+      "properties": {
+        "provenance": {
+          "$ref": "#/$defs/SourceEvidence"
+        },
+        "field_provenance": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SourceEvidence"
+          },
+          "title": "Field Provenance",
+          "type": "object"
+        },
+        "id": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "role": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Role",
+          "type": "string"
+        },
+        "material_role": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "title": "Material Role",
+          "type": "string"
+        },
+        "min_mm": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Min Mm",
+          "type": "array"
+        },
+        "max_mm": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Max Mm",
+          "type": "array"
+        }
+      },
+      "required": [
+        "provenance",
+        "id",
+        "role",
+        "material_role",
+        "min_mm",
+        "max_mm"
+      ],
+      "title": "SurfaceBand",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "provenance": {
+      "$ref": "#/$defs/SourceEvidence"
+    },
+    "field_provenance": {
+      "additionalProperties": {
+        "$ref": "#/$defs/SourceEvidence"
+      },
+      "title": "Field Provenance",
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "project_id": {
+      "maxLength": 100,
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+      "title": "Project Id",
+      "type": "string"
+    },
+    "materials": {
+      "items": {
+        "$ref": "#/$defs/Material"
+      },
+      "minItems": 1,
+      "title": "Materials",
+      "type": "array"
+    },
+    "assignments": {
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_.-]*$": {
+          "maxLength": 100,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "type": "string"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 100
+      },
+      "title": "Assignments",
+      "type": "object"
+    },
+    "surface_bands": {
+      "items": {
+        "$ref": "#/$defs/SurfaceBand"
+      },
+      "title": "Surface Bands",
+      "type": "array"
+    },
+    "scenarios": {
+      "items": {
+        "$ref": "#/$defs/Scenario"
+      },
+      "title": "Scenarios",
+      "type": "array"
+    },
+    "textile_direction": {
+      "default": "",
+      "title": "Textile Direction",
+      "type": "string"
+    }
+  },
+  "required": [
+    "provenance",
+    "schema_version",
+    "project_id",
+    "materials",
+    "assignments"
+  ],
+  "title": "DesignSpec",
+  "type": "object"
+}
