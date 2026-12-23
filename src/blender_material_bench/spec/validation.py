@@ -3,14 +3,24 @@ from pathlib import Path
 
 import yaml
 
+from ..design.catalog import CatalogExport
 from .models import ChangeSet, DesignSpec, GeometrySpec, ProjectSpec
 
-MODELS = {"geometry": GeometrySpec, "design": DesignSpec, "project": ProjectSpec, "changeset": ChangeSet}
+MODELS = {
+    "geometry": GeometrySpec,
+    "design": DesignSpec,
+    "project": ProjectSpec,
+    "changeset": ChangeSet,
+    "catalog": CatalogExport,
+}
 
 
 def load(path, kind=None):
     path = Path(path)
-    data = yaml.safe_load(path.read_text(encoding="utf-8-sig"))
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8-sig"))
+    except yaml.YAMLError as exc:
+        raise ValueError(f"Invalid YAML/JSON syntax in {path}: {exc}") from exc
     if not isinstance(data, dict):
         raise ValueError("Spec must be a mapping")
     if kind is None:
@@ -21,8 +31,12 @@ def load(path, kind=None):
             if "materials" in data
             else "changeset"
             if "changes" in data
+            else "catalog"
+            if "entries" in data
             else "project"
         )
+    if kind not in MODELS:
+        raise ValueError(f"Unknown spec kind: {kind}")
     return MODELS[kind].model_validate(data)
 
 

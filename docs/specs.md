@@ -1,6 +1,6 @@
 # Version 1.0 contracts
 
-Published schemas are in `schemas/`. Regenerate the four runtime schemas with `blender-material-bench schemas schemas`; `tools/create_catalog_fixture.py` publishes the catalog schema. Models are the source of truth. Unsupported versions are rejected; no automatic schema upgrade exists.
+Published schemas are in `schemas/`. Regenerate all five schemas (including `catalog-1.0.schema.json`) with `blender-material-bench schemas schemas`. Models are the source of truth. Unsupported versions are rejected; no automatic schema upgrade exists.
 
 ## Provenance
 
@@ -91,4 +91,4 @@ Application returns a new DesignSpec. Geometry changes, free-form property paths
 
 Catalog entries support kinds `PaintColor`, `Material`, `KitchenFinish`, `FurnitureProduct`, `Vendor`, `DesignCombination`, and `SourceEvidence`. They hold text identity/code/vendor, evidence, related IDs, optional approximate Blender material representation and licensing metadata. All relationship IDs must exist. Asset URI bindings require explicit usable licensing metadata; no assets are downloaded by this interface.
 
-The nine-entry curated fixture is enough to prove interchange. It preserves G482, two 30YY codes, oak/cappuccino/cashmere/sapphire directions and two kitchen combinations. Its exact source references come from frozen reports; no photos are included.
+The included four-entry synthetic fixture (`examples/catalog_sample.json`) validates the interchange contract across paint colors, flooring, and upholstery finishes with explicit provenance, relationships, and license metadata; no photos or external assets are bundled.

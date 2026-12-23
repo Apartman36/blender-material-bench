@@ -4,12 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import shutil
 from datetime import UTC, datetime
 from pathlib import Path
 
-from evaluate_run import evaluate_run, read_json, write_json
+from evaluate_run import evaluate_run, read_json, resolve_blender_executable, write_json
 from package_run import prepare_run
 
 
@@ -56,7 +55,7 @@ def run(root: Path, blender: Path) -> dict:
                "self_correction": result["self_correction"]["status"],
                "judge_result": str(result_path)}
     if summary["status"] != "EVALUATED" or summary["score_percent"] < 99:
-        raise AssertionError(summary)
+        raise RuntimeError(f"Integration dry run failed: {summary}")
     write_json(source_private / "fixtures" / "integration_report.json", summary)
     return summary
 
@@ -64,9 +63,9 @@ def run(root: Path, blender: Path) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--benchmark-root", type=Path, default=ROOT)
-    parser.add_argument("--blender", type=Path, default=Path(os.environ.get("BLENDER_EXECUTABLE") or shutil.which("blender") or "blender"))
+    parser.add_argument("--blender", type=Path, default=None)
     args = parser.parse_args()
-    print(json.dumps(run(args.benchmark_root.resolve(), args.blender.resolve()), indent=2))
+    print(json.dumps(run(args.benchmark_root.resolve(), resolve_blender_executable(args.blender)), indent=2))
     return 0
 
 

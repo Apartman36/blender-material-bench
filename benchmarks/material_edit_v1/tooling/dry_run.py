@@ -4,12 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
-import shutil
 import subprocess
 from pathlib import Path
 
-from evaluate_run import evaluate_case, probe, read_json, write_json
+from evaluate_run import evaluate_case, probe, read_json, resolve_blender_executable, write_json
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,12 +59,16 @@ def run(root: Path, blender: Path) -> dict:
                          "targeting_f1": measured["object_targeting"]["f1"],
                          "self_correction": measured["self_correction"]["status"],
                          "region_mean_mae": measured["render"]["final"]["region_mean"]["mae"]}
-    assert results["perfect"]["score_percent"] >= 99
-    assert not results["perfect"]["geometry_hard_fail"]
-    assert results["unchanged_baseline"]["score_percent"] < 30
-    assert results["geometry_violation"]["geometry_hard_fail"]
-    assert results["scene_junk"]["hygiene_quality"] < results["perfect"]["hygiene_quality"]
-    assert results["self_correction"]["self_correction"] == "improved"
+    if results["perfect"]["score_percent"] < 99 or results["perfect"]["geometry_hard_fail"]:
+        raise RuntimeError(f"Perfect control failed: {results['perfect']}")
+    if results["unchanged_baseline"]["score_percent"] >= 30:
+        raise RuntimeError(f"Unchanged baseline scored too high: {results['unchanged_baseline']}")
+    if not results["geometry_violation"]["geometry_hard_fail"]:
+        raise RuntimeError(f"Geometry violation did not hard-fail: {results['geometry_violation']}")
+    if results["scene_junk"]["hygiene_quality"] >= results["perfect"]["hygiene_quality"]:
+        raise RuntimeError(f"Scene junk did not reduce hygiene quality: {results['scene_junk']}")
+    if results["self_correction"]["self_correction"] != "improved":
+        raise RuntimeError(f"Self-correction control failed: {results['self_correction']}")
     write_json(fixtures / "dry_run_report.json", results)
     return results
 
@@ -74,9 +76,9 @@ def run(root: Path, blender: Path) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--benchmark-root", type=Path, default=ROOT)
-    parser.add_argument("--blender", type=Path, default=Path(os.environ.get("BLENDER_EXECUTABLE") or shutil.which("blender") or "blender"))
+    parser.add_argument("--blender", type=Path, default=None)
     args = parser.parse_args()
-    print(json.dumps(run(args.benchmark_root.resolve(), args.blender.resolve()), indent=2))
+    print(json.dumps(run(args.benchmark_root.resolve(), resolve_blender_executable(args.blender)), indent=2))
     return 0
 
 

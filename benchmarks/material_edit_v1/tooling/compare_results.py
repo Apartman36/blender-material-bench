@@ -20,12 +20,13 @@ def rows(results_dir: Path) -> list[dict]:
                       "points_available": score["points_available"],
                       "components": {name: value["points"] for name, value
                                      in score["components"].items()},
-                      "self_correction": result["self_correction"]["status"],
+                      "self_correction": (result.get("self_correction") or {}).get("status"),
                       "contract_issues": len(result["contract_issues"]),
                       "model_name": result.get("run_manifest", {}).get("model_name"),
                       "wall_clock_seconds": result.get("efficiency", {}).get("wall_clock_seconds")})
     return sorted(found, key=lambda item: (item["status"] != "EVALUATED",
-                                           -(item["score_percent"] or 0), item["run_id"]))
+                                           item["score_percent"] is None,
+                                           -(item["score_percent"] or 0.0), item["run_id"]))
 
 
 def markdown(items: list[dict]) -> str:
@@ -34,13 +35,13 @@ def markdown(items: list[dict]) -> str:
     lines = ["| " + " | ".join(columns) + " |", "| " + " | ".join(["---"] * len(columns)) + " |"]
     for item in items:
         c = item["components"]
-        score = "—" if item["score_percent"] is None else f"{item['score_percent']:.2f}%"
+        score = "-" if item["score_percent"] is None else f"{item['score_percent']:.2f}%"
         row = [item["run_id"], item["model_name"] or "unknown", item["status"],
                "FAIL" if item["geometry_hard_fail"] else "PASS",
-               *("—" if c[name] is None else f"{c[name]:.2f}" for name in
+               *("-" if c[name] is None else f"{c[name]:.2f}" for name in
                  ("object_targeting", "material_parameters", "render_similarity",
                   "scene_hygiene", "self_correction")),
-               score, ("—" if item["wall_clock_seconds"] is None
+               score, ("-" if item["wall_clock_seconds"] is None
                        else str(item["wall_clock_seconds"]))]
         lines.append("| " + " | ".join(str(value).replace("|", "\\|") for value in row) + " |")
     return "\n".join(lines) + "\n"

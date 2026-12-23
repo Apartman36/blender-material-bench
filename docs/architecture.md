@@ -29,7 +29,7 @@ Entities are built in sorted semantic-ID order. Measurements are in millimetres;
 
 The fingerprint covers every mesh's matrix, local vertices, face connectivity, bounds, semantic ID and modifiers. Materials, cameras, lights and render visibility are excluded intentionally. Every scenario application and render asserts the same geometry snapshot. Saved scenes embed the geometry-spec digest and geometry fingerprint; reopening checks both.
 
-New and old mesh topology need not be byte-identical. Migration QA compares the independent saved Stage 5A semantic object set and all bounds, shell bounds, usable areas, positions and clearances. Rebuild/reopen determinism is checked using the new engine's stronger mesh/transform fingerprint.
+New and old mesh topology need not be byte-identical. Baseline regression QA compares the saved semantic object set and all world bounds, shell bounds, usable areas, positions and clearances. Rebuild/reopen determinism is checked using the engine's stronger mesh/transform fingerprint.
 
 ## Openings and assemblies
 
@@ -41,7 +41,7 @@ For the migrated case, `presegmented` openings describe already-reviewed jamb/si
 
 Room areas subtract the union of actual axis-aligned wall footprints and explicit nonusable shaft rectangles from room polygons. Overlapping obstacles are counted once. Floor-level cutouts are accounted for. Unsupported angled footprint/cutout cases fail room-area QA instead of returning an inflated claim of correctness. Primary mass collision checks use AABBs and can be conservative for rotated shapes/openings.
 
-Room expected values, source labels and tolerances are separate. Main/bathroom values agree with the source to rounding. Corridor source disagreement stays a warning because the software baseline itself is preserved.
+Room expected values, source labels and tolerances are separate. Discrepancies between computed model areas and external source labels stay explicit warnings instead of silently mutating geometry.
 
 ## Design boundary
 
@@ -59,4 +59,4 @@ GLB exports semantic meshes and approximate PBR appearance. The worker actually 
 
 Migration and regression checks read preserved scenes independently, verify source hashes, and execute only the trusted builder against declarative JSON specs.
 
-No copy of the old monolithic builder is shipped. See [migration plan](migration-plan.md) for the classification made before implementation.
+No copy of any legacy monolithic builder is shipped in this repository.
