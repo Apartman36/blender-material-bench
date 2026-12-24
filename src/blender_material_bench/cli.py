@@ -31,7 +31,9 @@ def inputs(path):
         if project.design:
             design = load(path.parent / project.design, "design")
         if project.baseline:
-            baseline = json.loads((path.parent / project.baseline).read_text(encoding="utf-8"))
+            baseline = json.loads((path.parent / project.baseline).read_text(encoding="utf-8-sig"))
+            if not isinstance(baseline, dict) or "objects" not in baseline or "tolerance_mm" not in baseline:
+                raise ValueError("Baseline must be a mapping containing 'objects' and 'tolerance_mm'")
         output = (path.parent / project.output_root).resolve() / project.project_id
     elif isinstance(model, GeometrySpec):
         geometry = model
@@ -45,6 +47,10 @@ def inputs(path):
         missing = {e.role for e in geometry.entities} - design.assignments.keys()
         if missing:
             raise ValueError(f"Design has no assignments for roles: {sorted(missing)}")
+        if project.default_scenario and project.default_scenario not in {s.id for s in design.scenarios}:
+            raise ValueError(f"Unknown default_scenario: {project.default_scenario}")
+    elif project.default_scenario:
+        raise ValueError("ProjectSpec default_scenario requires DesignSpec")
     reserved = {c.id for c in project.cameras + project.lights}
     if reserved & {e.id for e in geometry.entities}:
         raise ValueError("Rig IDs collide with geometry IDs")
@@ -63,6 +69,8 @@ def run(args):
     if args.all_scenarios:
         if not design:
             raise ValueError("Batch rendering requires DesignSpec")
+        if not design.scenarios:
+            raise ValueError("DesignSpec defines no scenarios")
         batches = [[s.id] for s in design.scenarios]
     if args.backsplash:
         batches = [batch + [args.backsplash] for batch in batches]
@@ -71,6 +79,9 @@ def run(args):
             resolve(design.model_dump(mode="json"), batch)
     elif any(batches):
         raise ValueError("Scenario selection requires DesignSpec in ProjectSpec")
+    timeout = getattr(args, "timeout", 1800)
+    if timeout <= 0:
+        raise ValueError("Timeout must be a positive number of seconds")
     job = dict(
         action=args.command,
         run_id=run_id,
@@ -127,15 +138,23 @@ def run(args):
                 stdout=log,
                 stderr=subprocess.STDOUT,
                 env=env,
-                timeout=1800,
+                timeout=timeout,
             )
         manifest["blender_duration_s"] = time.perf_counter() - started
         report = Path(job["worker_report"])
         if report.exists():
-            manifest.update(json.loads(report.read_text(encoding="utf-8")))
+            try:
+                worker_data = json.loads(report.read_text(encoding="utf-8"))
+            except json.JSONDecodeError as exc:
+                raise RuntimeError(f"Malformed worker report {report}: {exc}") from exc
+            if not isinstance(worker_data, dict):
+                raise RuntimeError(f"Worker report {report} is not a JSON object")
+            manifest.update(worker_data)
+        if not isinstance(manifest.get("output_paths"), dict):
+            manifest["output_paths"] = {}
         manifest["output_paths"]["log"] = str(run_dir / "blender.log")
         manifest["process_exit_code"] = process.returncode
-        if process.returncode or not manifest["passed"]:
+        if process.returncode or not manifest.get("passed"):
             reason = manifest.get("error", "Blender process failed")
             raise RuntimeError(f"{reason}; see {run_dir / 'blender.log'}")
     except Exception as exc:
@@ -163,7 +182,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest="command", required=True)
     v = sub.add_parser("validate-spec")
     v.add_argument("spec")
-    v.add_argument("--kind", choices=["project", "geometry", "design", "changeset"])
+    v.add_argument("--kind", choices=["project", "geometry", "design", "changeset", "catalog"])
     s = sub.add_parser("schemas")
     s.add_argument("output")
     c = sub.add_parser("apply-changes")
@@ -172,6 +191,7 @@ def main(argv=None):
     c.add_argument("--output", required=True)
     r = sub.add_parser("review-pack")
     r.add_argument("spec")
+    r.add_argument("--output")
     for name in ("build", "qa", "render", "apply-scenario", "export-glb"):
         cmd = sub.add_parser(name)
         cmd.add_argument("spec")
@@ -183,6 +203,7 @@ def main(argv=None):
         cmd.add_argument("--quality", choices=["preview", "final"], default="preview")
         cmd.add_argument("--cpu", action="store_true")
         cmd.add_argument("--reopen")
+        cmd.add_argument("--timeout", type=int, default=1800)
     args = p.parse_args(argv)
     try:
         if args.command == "validate-spec":
@@ -198,6 +219,8 @@ def main(argv=None):
             from .qa.reports import review_pack
 
             project, geometry, design, baseline, output = inputs(args.spec)
+            if args.output:
+                output = Path(args.output).resolve()
             print(review_pack(project, geometry, baseline, output))
             return 0
         if args.command == "apply-changes":

@@ -11,7 +11,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--kind", choices=("moved", "junk"), required=True)
     parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
+    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
     if args.kind == "moved":
         bpy.data.objects["floor_plate"].location.x += 0.05
     else:

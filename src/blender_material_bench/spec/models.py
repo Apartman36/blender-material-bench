@@ -48,7 +48,13 @@ class Sourced(Model):
             value = data
             try:
                 for part in path.split("/"):
-                    value = value[int(part)] if isinstance(value, (list, tuple)) else value[part]
+                    if isinstance(value, (list, tuple)):
+                        idx = int(part)
+                        if idx < 0:
+                            raise ValueError("Negative index is not allowed")
+                        value = value[idx]
+                    else:
+                        value = value[part]
             except (KeyError, IndexError, ValueError, TypeError) as exc:
                 raise ValueError(f"Evidence refers to missing field: {path}") from exc
         return self
@@ -95,6 +101,9 @@ class Wall(Entity):
 
 
 def polygon_check(points):
+    points = [tuple(p) for p in points]
+    if len(points) < 3:
+        raise ValueError("Polygon must have at least 3 vertices")
     if len(set(points)) != len(points):
         raise ValueError("Polygon must have distinct vertices; do not repeat the closing vertex")
     pairs = list(zip(points, points[1:] + points[:1]))
@@ -315,6 +324,10 @@ class DesignSpec(Sourced):
         for b in self.surface_bands:
             if b.role not in self.assignments or b.material_role not in self.assignments:
                 raise ValueError("Surface band targets unknown role")
+        if len({b.id for b in self.surface_bands}) != len(self.surface_bands):
+            raise ValueError("Duplicate surface band ID")
+        if len({b.role for b in self.surface_bands}) != len(self.surface_bands):
+            raise ValueError("Duplicate surface band host role")
         return self
 
 
@@ -358,6 +371,12 @@ class Light(Model):
         Annotated[float, Field(ge=0, le=1)],
         Annotated[float, Field(ge=0, le=1)],
     ] = (1, 1, 1)
+
+    @model_validator(mode="after")
+    def direction(self):
+        if self.position_mm == self.target_mm:
+            raise ValueError("Light must have a nonzero aiming direction")
+        return self
 
 
 class ProjectSpec(Model):

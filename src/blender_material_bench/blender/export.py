@@ -26,10 +26,14 @@ def export_glb(path):
         export_yup=True,
     )
     data = path.read_bytes()
+    if len(data) < 20:
+        raise ValueError("Invalid GLB header: truncated file")
     magic, version, size = struct.unpack("<4sII", data[:12])
     if magic != b"glTF" or version != 2 or size != len(data):
         raise ValueError("Invalid GLB header")
     length, kind = struct.unpack("<II", data[12:20])
+    if 20 + length > len(data):
+        raise ValueError("Invalid GLB JSON chunk length")
     doc = json.loads(data[20 : 20 + length])
     if kind != 0x4E4F534A or not doc.get("meshes"):
         raise ValueError("GLB has no meshes")

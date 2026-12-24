@@ -21,7 +21,9 @@ def shader(profile):
     bs.inputs["Base Color"].default_value = color
     bs.inputs["Roughness"].default_value = profile["roughness"]
     bs.inputs["Metallic"].default_value = profile["metallic"]
-    bs.inputs["Transmission Weight"].default_value = profile["transmission"]
+    transmission = bs.inputs.get("Transmission Weight") or bs.inputs.get("Transmission")
+    if transmission is not None:
+        transmission.default_value = profile["transmission"]
     pattern = profile["pattern"]
     if pattern != "solid":
         geo = nt.nodes.new("ShaderNodeNewGeometry")
@@ -85,14 +87,23 @@ def band_material(base, finish, band):
                 nt.links.new(mask, mul.inputs[0])
                 nt.links.new(node.outputs[0], mul.inputs[1])
                 mask = mul.outputs[0]
-    mix = nt.nodes.new("ShaderNodeMixRGB")
-    nt.links.new(mask, mix.inputs[0])
-    mix.inputs[1].default_value = base.diffuse_color
+    try:
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        factor_in = next(s for s in mix.inputs if s.name == "Factor" and s.type == "VALUE")
+        color_a = next(s for s in mix.inputs if s.name == "A" and s.type == "RGBA")
+        color_b = next(s for s in mix.inputs if s.name == "B" and s.type == "RGBA")
+        color_out = next(s for s in mix.outputs if s.type == "RGBA")
+    except (RuntimeError, StopIteration):
+        mix = nt.nodes.new("ShaderNodeMixRGB")
+        factor_in, color_a, color_b, color_out = mix.inputs[0], mix.inputs[1], mix.inputs[2], mix.outputs[0]
+    nt.links.new(mask, factor_in)
+    color_a.default_value = base.diffuse_color
     if finish_socket:
-        nt.links.new(finish_socket, mix.inputs[2])
+        nt.links.new(finish_socket, color_b)
     else:
-        mix.inputs[2].default_value = finish_color
-    nt.links.new(mix.outputs[0], bs.inputs["Base Color"])
+        color_b.default_value = finish_color
+    nt.links.new(color_out, bs.inputs["Base Color"])
     mat.diffuse_color = base.diffuse_color
     return mat
 

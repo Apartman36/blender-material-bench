@@ -168,7 +168,7 @@ def evaluate(spec, objects, baseline=None):
             continue
         lo, hi = objects[e["id"]]["bounds_mm"]
         for w in spec["entities"]:
-            if w["category"] != "wall":
+            if w["category"] != "wall" or w["id"] == e["id"]:
                 continue
             a, b = objects[w["id"]]["bounds_mm"]
             overlap = [min(hi[i], b[i]) - max(lo[i], a[i]) for i in range(3)]
@@ -188,7 +188,7 @@ def evaluate(spec, objects, baseline=None):
             )
             max_delta = max(max_delta, delta)
             check("baseline." + name, delta, 0, baseline["tolerance_mm"])
-        if shell_bounds:
+        if shell_bounds and baseline.get("shell_bounds_mm"):
             for i in range(2):
                 for j in range(3):
                     check(

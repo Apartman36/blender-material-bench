@@ -117,8 +117,8 @@ This is one apartment and one camera view. Some intended object instances are oc
 ## Verification record for v1.0.0
 
 - The public Blender scene has 164 objects, 13 assigned materials, no orphan materials, no Blender text or image datablocks, and no scenario property. The target and baseline have the same harness geometry fingerprint. Six private object masks contain between 11,547 and 165,184 scored pixels. The public text and Blender data passed `freeze_public.py --verify` and every public file matches `SHA256SUMS.txt`.
-- The reference was rendered in Blender 5.2.1 LTS, Cycles/OptiX on an NVIDIA GeForce RTX 5060 Ti, 1200 × 900, 32 samples, denoised, fixed seed 7422, AgX Medium High Contrast, exposure −0.8. A separate target re-render differed by at most 1/255 per channel.
+- The reference was rendered in Blender 5.2.1 LTS, Cycles/OptiX on an NVIDIA GeForce RTX 5060 Ti, 1200 x 900, 32 samples, denoised, fixed seed 7422, AgX Medium High Contrast, exposure -0.8. A separate target re-render differed by at most 1/255 per channel.
 - The real-scene evaluator dry run scored the perfect target 100.00, unchanged baseline 15.00, moved-floor fixture **FAILED_GEOMETRY**, and target plus orphan material junk 90.00 with hygiene quality zero. The baseline-to-target correction was marked `improved`. The end-to-end synthetic package/judge fixture returned `EVALUATED`, with no contract issues and score above 99.999. No model was run.
 - `RUN_BLENDER_TESTS=1 python -m pytest -q`: **63 passed**. All non-Blender unit and evaluator tests pass without Blender installed.
 
-Git commit and remote delivery status are reported in the authoring session. The private ground truth and masks are deliberately not in Git.
+The private ground truth and masks are deliberately excluded from Git.

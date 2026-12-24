@@ -4,19 +4,26 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.11", "3.12"]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -25,8 +32,19 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
+      - name: Syntax check
+        run: python -m compileall -q src tests benchmarks
+
       - name: Lint with ruff
         run: ruff check .
 
+      - name: CLI validation smoke checks
+        run: |
+          blender-material-bench validate-spec projects/example_room/project.yaml
+          blender-material-bench validate-spec examples/catalog_sample.json
+
       - name: Run non-Blender test suite
         run: pytest -v
+
+      - name: Verify security checks under python -O
+        run: python -O -m pytest -q tests/test_material_benchmark.py tests/test_meb_tooling.py

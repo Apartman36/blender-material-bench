@@ -1,6 +1,6 @@
 # Model comparison protocol for MEB-v1
 
-This protocol describes a later comparison of GPT-6 Sol, GPT-6 Astra, and Claude Opus 5.5 on the same Material Edit Benchmark v1 task. The public `task.md` is model-neutral. Benchmark authors and evaluators must not act as contestants during authoring.
+This protocol describes a head-to-head comparison of frontier multimodal models on the same Material Edit Benchmark v1 task. The public `task.md` is model-neutral. Benchmark authors and evaluators must not act as contestants during authoring.
 
 ## Before the first contestant
 

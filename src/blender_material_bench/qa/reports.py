@@ -8,6 +8,13 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 
+def _load_font(size):
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
+
+
 def comparison(spec, baseline, snapshot, destination):
     destination.mkdir(parents=True, exist_ok=True)
     rows = []
@@ -30,40 +37,43 @@ def comparison(spec, baseline, snapshot, destination):
             )
         )
     with (destination / "baseline_comparison.csv").open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(f, fieldnames=["semantic_id", "max_bounds_delta_mm", "passed"])
         writer.writeheader()
         writer.writerows(rows)
     all_bounds = [o["bounds_mm"] for o in baseline["objects"].values()]
-    lo = [min(b[0][i] for b in all_bounds) for i in range(3)]
-    hi = [max(b[1][i] for b in all_bounds) for i in range(3)]
-    margin = 65
-    scale = min(550 / (hi[0] - lo[0]), 750 / (hi[1] - lo[1]))
     img = Image.new("RGB", (1350, 950), "white")
     draw = ImageDraw.Draw(img)
-    font = ImageFont.load_default(size=19)
-
-    def rect(bounds, offset, color):
-        a, b = bounds
-        draw.rectangle(
-            (
-                offset + margin + (a[0] - lo[0]) * scale,
-                100 + (hi[1] - b[1]) * scale,
-                offset + margin + (b[0] - lo[0]) * scale,
-                100 + (hi[1] - a[1]) * scale,
-            ),
-            outline=color,
-            width=2,
-        )
-
-    draw.text((40, 25), "Saved Stage 5A baseline bounds", fill="black", font=font)
+    font = _load_font(19)
+    draw.text((40, 25), "Saved baseline bounds", fill="black", font=font)
     draw.text((710, 25), "Generic rebuild bounds (same scale)", fill="black", font=font)
-    for e in spec.entities:
-        if e.hide_in_plan or e.category in ("ceiling", "floor"):
-            continue
-        if e.id in baseline["objects"]:
-            rect(baseline["objects"][e.id]["bounds_mm"], 0, "#697986")
-        if e.id in snapshot:
-            rect(snapshot[e.id]["bounds_mm"], 670, "#286d67")
+    if all_bounds:
+        lo = [min(b[0][i] for b in all_bounds) for i in range(3)]
+        hi = [max(b[1][i] for b in all_bounds) for i in range(3)]
+        margin = 65
+        span_x = max(hi[0] - lo[0], 1e-6)
+        span_y = max(hi[1] - lo[1], 1e-6)
+        scale = min(550 / span_x, 750 / span_y)
+
+        def rect(bounds, offset, color):
+            a, b = bounds
+            draw.rectangle(
+                (
+                    offset + margin + (a[0] - lo[0]) * scale,
+                    100 + (hi[1] - b[1]) * scale,
+                    offset + margin + (b[0] - lo[0]) * scale,
+                    100 + (hi[1] - a[1]) * scale,
+                ),
+                outline=color,
+                width=2,
+            )
+
+        for e in spec.entities:
+            if e.hide_in_plan or e.category in ("ceiling", "floor"):
+                continue
+            if e.id in baseline["objects"]:
+                rect(baseline["objects"][e.id]["bounds_mm"], 0, "#697986")
+            if e.id in snapshot:
+                rect(snapshot[e.id]["bounds_mm"], 670, "#286d67")
     draw.text(
         (40, 910),
         "AABB diagnostic: rotated doors/chairs show bounding rectangles. Exact deltas in CSV.",
@@ -100,7 +110,7 @@ def review_pack(project, geometry, baseline, output):
         rows = (len(images) + columns - 1) // columns
         sheet = Image.new("RGB", (columns * width, rows * height), "#f0f0ee")
         draw = ImageDraw.Draw(sheet)
-        font = ImageFont.load_default(size=16)
+        font = _load_font(16)
         for i, (label, path) in enumerate(images):
             with Image.open(path) as source:
                 thumb = source.convert("RGB")
@@ -111,21 +121,19 @@ def review_pack(project, geometry, baseline, output):
                 draw.text((x + 8, y + 8), label, fill="black", font=font)
         sheet.save(destination / "scenario_comparison.png")
 
-    def link(path):
-        return html.escape(Path(path).relative_to(output).as_posix())
-
     body = [
-        '<!doctype html><meta charset="utf-8"><title>Apartment review pack</title>',
+        '<!doctype html><meta charset="utf-8"><title>Scene review pack</title>',
         "<style>body{font:17px system-ui;max-width:1150px;margin:40px auto;color:#233}img{max-width:100%}td,th{padding:9px;border-bottom:1px solid #ccc;text-align:left}code{overflow-wrap:anywhere}</style>",
-        f"<h1>{html.escape(project.project_id)} — Harness V1 review</h1>",
-        "<p>Drawing-derived model. Source conflicts and assumptions remain review items.</p>",
+        f"<h1>{html.escape(project.project_id)} - Harness V1 review</h1>",
+        "<p>Declarative geometry model. Source conflicts and assumptions remain review items.</p>",
         f"<p>{latest['mesh_count']} meshes; {latest['qa']['pass_count']} QA checks passed; {latest['qa']['fail_count']} failed.</p>",
-        "<p>Geometry fingerprint: <code>" + latest["geometry_fingerprint"] + "</code></p>",
-        "<h2>Usable room areas</h2><table><tr><th>Room</th><th>Model m²</th><th>Source label m²</th></tr>",
+        "<p>Geometry fingerprint: <code>" + html.escape(str(latest["geometry_fingerprint"])) + "</code></p>",
+        "<h2>Usable room areas</h2><table><tr><th>Room</th><th>Model m2</th><th>Source label m2</th></tr>",
     ]
     for room in geometry.rooms:
+        source_label = "n/a" if room.source_area_m2 is None else f"{room.source_area_m2:.6f}"
         body.append(
-            f"<tr><td>{html.escape(room.id)}</td><td>{latest['qa']['areas_m2'].get(room.id, 0):.6f}</td><td>{room.source_area_m2}</td></tr>"
+            f"<tr><td>{html.escape(room.id)}</td><td>{latest['qa']['areas_m2'].get(room.id, 0):.6f}</td><td>{html.escape(source_label)}</td></tr>"
         )
     body += (
         ["</table>", "<h2>Warnings</h2>", "<ul>"]
@@ -141,18 +149,20 @@ def review_pack(project, geometry, baseline, output):
         ]
     if baseline:
         body += [
-            '<h2>Baseline comparison</h2><img src="../../qa/baseline_comparison.png" alt="Stage 5A and generic model bounds">'
+            '<h2>Baseline comparison</h2><img src="../../qa/baseline_comparison.png" alt="Baseline and rebuilt model bounds">'
         ]
     body += [
         "<h2>Runs</h2><table><tr><th>Action</th><th>Blender seconds</th><th>Render seconds</th><th>Fingerprint</th></tr>"
     ]
     for m in manifests:
+        action = html.escape(str(m.get("action", "")))
+        fp = html.escape(str(m.get("geometry_fingerprint", ""))[:16])
         body.append(
-            f"<tr><td>{m['action']}</td><td>{m.get('blender_duration_s', 0):.2f}</td><td>{m.get('render_duration_s', 0):.2f}</td><td><code>{m['geometry_fingerprint'][:16]}</code></td></tr>"
+            f"<tr><td>{action}</td><td>{m.get('blender_duration_s', 0):.2f}</td><td>{m.get('render_duration_s', 0):.2f}</td><td><code>{fp}</code></td></tr>"
         )
     body += ["</table>", "<h2>Assumptions requiring review</h2><ul>"]
     body += [
-        f"<li><b>{html.escape(a.id)}</b>: {html.escape(a.text)} — {html.escape(a.reason)}</li>"
+        f"<li><b>{html.escape(a.id)}</b>: {html.escape(a.text)} ({html.escape(a.reason)})</li>"
         for a in geometry.assumptions
     ]
     body += ["</ul>", "<p>GLB export uses simplified PBR appearance; procedural patterns are not baked.</p>"]

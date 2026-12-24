@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import shutil
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
@@ -39,6 +41,19 @@ def required_file(path: Path, parent: Path) -> Path:
     return path
 
 
+def resolve_blender_executable(value: Path | str | None = None) -> Path:
+    raw = str(value) if value is not None else (
+        os.environ.get("BLENDER_EXECUTABLE") or shutil.which("blender") or "blender"
+    )
+    found = shutil.which(raw)
+    if found:
+        return Path(found)
+    candidate = Path(raw)
+    if candidate.is_file():
+        return candidate.resolve()
+    raise FileNotFoundError(f"Blender executable not found: {raw}. Set BLENDER_EXECUTABLE.")
+
+
 def validate_run_manifest(manifest: dict, run_id: str) -> list[str]:
     """Return contract violations; unknown token/usage fields remain nullable."""
     issues = []
@@ -48,22 +63,26 @@ def validate_run_manifest(manifest: dict, run_id: str) -> list[str]:
         issues.append("run_manifest benchmark_version mismatch")
     if manifest.get("run_id") != run_id:
         issues.append("run_manifest run_id mismatch")
-    if manifest.get("render_count") != 2:
+    render_count = manifest.get("render_count")
+    if isinstance(render_count, bool) or render_count != 2:
         issues.append("render_count must report exactly two scored contestant renders")
-    if manifest.get("human_interventions") not in (0, []):
+    human_interventions = manifest.get("human_interventions")
+    if isinstance(human_interventions, bool) or human_interventions not in (0, []):
         issues.append("human_interventions must be zero")
     for key in ("model_name", "model_provider", "agent_environment"):
         if not isinstance(manifest.get(key), str) or not manifest[key].strip():
             issues.append(f"{key} must be supplied")
     for key in ("blender_invocation_count", "scene_save_count"):
         value = manifest.get(key)
-        if value is not None and (not isinstance(value, int) or value < 0):
+        if value is not None and (isinstance(value, bool) or not isinstance(value, int) or value < 0):
             issues.append(f"{key} must be a nonnegative integer or null")
     start, end = manifest.get("start_time"), manifest.get("end_time")
-    if not start or not end:
+    if (not isinstance(start, str) or not start.strip()
+            or not isinstance(end, str) or not end.strip()):
         issues.append("start_time and end_time are required")
     wall = manifest.get("wall_clock_seconds")
-    if wall is not None and (not isinstance(wall, (int, float)) or wall < 0):
+    if wall is not None and (isinstance(wall, bool) or not isinstance(wall, (int, float))
+                             or not math.isfinite(wall) or wall < 0):
         issues.append("wall_clock_seconds must be nonnegative or null")
     return issues
 
@@ -125,7 +144,17 @@ def probe(blender: Path, scene: Path, snapshot: Path, log: Path,
     if render is not None:
         command += ["--render", str(render), "--manifest", str(manifest)]
     started = time.perf_counter()
-    completed = subprocess.run(command, capture_output=True, text=True, timeout=240)
+    with tempfile.TemporaryDirectory(prefix="meb-blender-env-") as temp_home:
+        env = os.environ.copy()
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        for key, sub in (("BLENDER_USER_CONFIG", "config"),
+                         ("BLENDER_USER_SCRIPTS", "scripts"),
+                         ("BLENDER_USER_DATAFILES", "data")):
+            folder = Path(temp_home) / sub
+            folder.mkdir(parents=True, exist_ok=True)
+            env[key] = str(folder)
+        completed = subprocess.run(command, capture_output=True, text=True, env=env, timeout=240)
+    log.parent.mkdir(parents=True, exist_ok=True)
     log.write_text(completed.stdout + completed.stderr, encoding="utf-8")
     if completed.returncode != 0 or not snapshot.is_file() or (render and not render.is_file()):
         raise RuntimeError(f"Blender probe failed ({scene.name}); see {log}")
@@ -245,7 +274,12 @@ def evaluate_run(benchmark_root: Path, run_id: str, blender: Path) -> Path:
                                         outputs / "iteration_01.png"),
                                        ("iteration_02", result_dir / "judge_final.png",
                                         outputs / "iteration_02.png")):
-            integrity = image_metrics(judge, submitted)
+            try:
+                integrity = image_metrics(judge, submitted)
+            except (ValueError, OSError) as exc:
+                result.setdefault("submitted_image_integrity", {})[name] = {"error": str(exc)}
+                issues.append(f"{name}.png failed integrity check: {exc}")
+                continue
             result.setdefault("submitted_image_integrity", {})[name] = integrity["whole"]
             threshold = config["image_integrity"]
             if (integrity["whole"]["mae"] > threshold["max_mae"] or
@@ -276,9 +310,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--benchmark-root", type=Path, default=ROOT)
-    parser.add_argument("--blender", type=Path, default=Path(os.environ.get("BLENDER_EXECUTABLE") or shutil.which("blender") or "blender"))
+    parser.add_argument("--blender", type=Path, default=None)
     args = parser.parse_args()
-    path = evaluate_run(args.benchmark_root, args.run_id, args.blender)
+    path = evaluate_run(args.benchmark_root, args.run_id, resolve_blender_executable(args.blender))
     print(path)
     return 0
 

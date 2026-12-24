@@ -19,19 +19,19 @@ def configure():
     if camera is None or camera.type != "CAMERA":
         raise RuntimeError("Scored camera is missing")
     scene.camera = camera
-    scene.render.engine = "CYCLES"
+    scene.render.engine = manifest["render_engine"]
     scene.render.resolution_x, scene.render.resolution_y = manifest["resolution"]
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"
     scene.render.film_transparent = False
-    scene.cycles.samples = manifest["samples"]
-    scene.cycles.use_denoising = True
-    scene.cycles.seed = manifest["seed"]
+    scene.cycles.samples = int(manifest["samples"])
+    scene.cycles.use_denoising = bool(manifest["denoising"])
+    scene.cycles.seed = int(manifest["seed"])
     scene.cycles.use_animated_seed = False
-    scene.view_settings.view_transform = "AgX"
-    scene.view_settings.look = "AgX - Medium High Contrast"
-    scene.view_settings.exposure = -0.8
+    scene.view_settings.view_transform = manifest["view_transform"]
+    scene.view_settings.look = manifest["look"]
+    scene.view_settings.exposure = float(manifest["exposure"])
     scene.view_settings.gamma = 1.0
     prefs = bpy.context.preferences.addons["cycles"].preferences
     for backend in ("OPTIX", "CUDA"):
@@ -51,7 +51,7 @@ def configure():
 
 
 def main():
-    args = sys.argv[sys.argv.index("--") + 1:]
+    args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     if len(args) != 1:
         raise ValueError("Pass exactly one output PNG path after --")
     destination = Path(args[0]).resolve()

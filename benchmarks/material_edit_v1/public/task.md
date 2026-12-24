@@ -1,4 +1,4 @@
-# Material Edit Benchmark v1 — contestant task
+# Material Edit Benchmark v1: Contestant Task
 
 You receive an existing Blender apartment in `baseline.blend` and a target image in `reference.png`. Match the **material appearance** of the existing scene to the reference. The image was rendered from the same geometry, camera, and lights. Determine which existing objects and material slots correspond to the changed visible surfaces by inspecting the scene and image. Keep your edits minimal and explain your choices.
 

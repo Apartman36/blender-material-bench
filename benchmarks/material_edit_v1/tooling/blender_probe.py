@@ -539,12 +539,19 @@ def render_masks(config, output_dir):
     white = emission_material("__MEB_MASK_WHITE__", (1, 1, 1))
     mask_world = bpy.data.worlds.new("__MEB_MASK_WORLD__")
     mask_world.use_nodes = True
-    background = mask_world.node_tree.nodes.get("Background")
+    background = mask_world.node_tree.nodes.get("Background") or next(
+        (node for node in mask_world.node_tree.nodes if node.type == "BACKGROUND"), None
+    )
+    if background is None:
+        raise RuntimeError("Mask world has no Background shader node")
     background.inputs["Color"].default_value = (0, 0, 0, 1)
     background.inputs["Strength"].default_value = 0
     scene.camera = camera
     scene.world = mask_world
-    scene.render.engine = "BLENDER_EEVEE"
+    try:
+        scene.render.engine = "BLENDER_EEVEE"
+    except TypeError:
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
     dimensions = render_config.get("resolution", [scene.render.resolution_x, scene.render.resolution_y])
     scene.render.resolution_x = int(config.get("resolution_x", dimensions[0]))
     scene.render.resolution_y = int(config.get("resolution_y", dimensions[1]))

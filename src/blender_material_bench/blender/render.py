@@ -48,7 +48,13 @@ def render(camera, path, quality="preview", cpu=False):
         sh.background_color = (1, 1, 1)
         device = dict(backend="WORKBENCH", devices=[])
     else:
-        sc.render.engine = "BLENDER_EEVEE" if quality == "preview" else "CYCLES"
+        if quality == "preview":
+            try:
+                sc.render.engine = "BLENDER_EEVEE"
+            except TypeError:
+                sc.render.engine = "BLENDER_EEVEE_NEXT"
+        else:
+            sc.render.engine = "CYCLES"
         sc.view_settings.view_transform = "AgX"
         sc.view_settings.look = "AgX - Medium High Contrast"
         sc.cycles.samples = 32
@@ -59,10 +65,12 @@ def render(camera, path, quality="preview", cpu=False):
     path.parent.mkdir(parents=True, exist_ok=True)
     sc.render.filepath = str(path)
     start = time.perf_counter()
-    bpy.ops.render.render(write_still=True)
-    for o in bpy.data.objects:
-        if o.type == "MESH":
-            o.hide_render = False
+    try:
+        bpy.ops.render.render(write_still=True)
+    finally:
+        for o in bpy.data.objects:
+            if o.type == "MESH":
+                o.hide_render = False
     return dict(
         path=str(path), seconds=time.perf_counter() - start, camera=camera, quality=quality, device=device
     )

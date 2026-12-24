@@ -26,6 +26,8 @@ def write(path, data):
 
 
 def main():
+    if "--" not in sys.argv or sys.argv.index("--") + 1 >= len(sys.argv):
+        raise ValueError("Expected job JSON path after '--'")
     job = json.loads(Path(sys.argv[sys.argv.index("--") + 1]).read_text(encoding="utf-8"))
     out = Path(job["output"])
     spec = job["geometry"]
@@ -87,6 +89,8 @@ def main():
             if job["action"] == "render":
                 cameras = job["cameras"] or [bpy.context.scene.camera.name]
                 for camera in cameras:
+                    if Path(camera).name != camera or camera in {".", ".."}:
+                        raise ValueError(f"Unsafe camera name: {camera}")
                     if camera not in bpy.data.objects or bpy.data.objects[camera].type != "CAMERA":
                         raise ValueError(f"Unknown camera: {camera}")
                     item = render(

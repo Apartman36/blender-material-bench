@@ -171,6 +171,8 @@ def prepare_run(benchmark_root: Path, run_id: str) -> Path:
         for directory in (input_dir, workspace_dir, outputs_dir):
             directory.mkdir()
         for item in sorted(public.iterdir(), key=lambda path: path.name):
+            if item.is_symlink() or not item.is_file():
+                raise ValueError(f"Public package contains a non-regular file: {item.name}")
             copied = input_dir / item.name
             shutil.copyfile(item, copied)
             if item.name in sums and sha256_file(copied) != sums[item.name]:

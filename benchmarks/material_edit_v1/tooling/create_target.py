@@ -89,7 +89,12 @@ def change_material(target):
         raise ValueError(f"Invalid object list for {target['id']}")
     slot_index = target.get("slot", 0)
     objects = [bpy.data.objects[name] for name in names]
-    if any(o.type != "MESH" or len(o.material_slots) <= slot_index for o in objects):
+    if any(
+        o.type != "MESH"
+        or len(o.material_slots) <= slot_index
+        or o.material_slots[slot_index].material is None
+        for o in objects
+    ):
         raise ValueError(f"Missing mesh/material slot for {target['id']}")
     sources = {o.material_slots[slot_index].material.name for o in objects}
     if len(sources) != 1:
@@ -122,7 +127,7 @@ def change_material(target):
 
 
 def main():
-    args = sys.argv[sys.argv.index("--") + 1:]
+    args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True, type=Path)
     parser.add_argument("--root", required=True, type=Path)

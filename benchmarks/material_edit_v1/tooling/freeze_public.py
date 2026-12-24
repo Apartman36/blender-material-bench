@@ -22,11 +22,16 @@ def audit(root: Path) -> dict:
     truth = json.loads((private / "ground_truth.json").read_text(encoding="utf-8"))
     baseline = json.loads((private / "baseline_snapshot.json").read_text(encoding="utf-8"))
     target = json.loads((private / "target_snapshot.json").read_text(encoding="utf-8"))
-    assert truth["benchmark_version"] == "MEB-v1.0.0"
-    assert baseline["geometry_fingerprint"] == target["geometry_fingerprint"]
-    assert baseline["geometry_fingerprint"] == truth["baseline_geometry_fingerprint"]
-    assert truth["baseline_blend_sha256"] == sha256_file(public / "baseline.blend")
-    assert truth["reference_sha256"] == sha256_file(public / "reference.png")
+    if truth.get("benchmark_version") != "MEB-v1.0.0":
+        raise ValueError("Unsupported benchmark version in ground_truth.json")
+    if baseline.get("geometry_fingerprint") != target.get("geometry_fingerprint"):
+        raise ValueError("Baseline and target geometry fingerprints differ")
+    if baseline.get("geometry_fingerprint") != truth.get("baseline_geometry_fingerprint"):
+        raise ValueError("Baseline snapshot geometry fingerprint differs from ground_truth.json")
+    if truth.get("baseline_blend_sha256") != sha256_file(public / "baseline.blend"):
+        raise ValueError("Public baseline.blend hash differs from ground_truth.json")
+    if truth.get("reference_sha256") != sha256_file(public / "reference.png"):
+        raise ValueError("Public reference.png hash differs from ground_truth.json")
     if baseline["blender_version"] != "5.2.1 LTS":
         raise ValueError("Unexpected baseline Blender version")
     files = {path.name for path in public.iterdir() if path.is_file()}
@@ -44,7 +49,7 @@ def audit(root: Path) -> dict:
         raise ValueError("Unexpected scene snapshot schema")
     if any(name.startswith("MEB_TARGET_") for name in baseline["materials"]):
         raise ValueError("Target material in public baseline")
-    target_colors = {item["base_color_srgb"].lower().encode() for item in truth["targets"]}
+    target_colors = {item["base_color_srgb"].lstrip("#").lower().encode() for item in truth["targets"]}
     for path in public.iterdir():
         if path.name == "SHA256SUMS.txt":
             continue

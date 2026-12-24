@@ -110,16 +110,22 @@ def _slot_names(obj):
     return result
 
 
-def _material_content(snapshot, name):
-    if name is None:
-        return None
-    material = snapshot.get("materials", {}).get(name)
-    if material is None:
-        return {"missing_material": name}
-    if not material.get("use_nodes"):
-        return {"use_nodes": False, "diffuse_color": material.get("diffuse_color"),
-                "blend_method": material.get("blend_method")}
-    tree = material.get("node_tree") or {}
+def _quantize(value, decimals):
+    if isinstance(value, bool) or value is None or isinstance(value, str):
+        return value
+    if isinstance(value, (int, float)):
+        if not math.isfinite(value):
+            return str(value)
+        rounded = round(float(value), decimals)
+        return 0.0 if rounded == 0 else rounded
+    if isinstance(value, dict):
+        return {k: _quantize(v, decimals) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_quantize(v, decimals) for v in value]
+    return value
+
+
+def _reachable_nodes(tree):
     raw_nodes = {node.get("name"): node for node in tree.get("nodes", [])}
     links = tree.get("links", [])
     outputs = {name for name, node in raw_nodes.items()
@@ -128,7 +134,6 @@ def _material_content(snapshot, name):
     if not outputs:
         outputs = {name for name, node in raw_nodes.items()
                    if node.get("type") == "ShaderNodeOutputMaterial"}
-    # Ignore inert nodes disconnected from the active shader output.
     reachable = set(outputs)
     if reachable:
         frontier = list(reachable)
@@ -141,6 +146,26 @@ def _material_content(snapshot, name):
                     frontier.append(source)
     else:
         reachable = set(raw_nodes)
+    return raw_nodes, reachable
+
+
+def _material_content(snapshot, name, tolerance=1e-6):
+    if name is None:
+        return None
+    material = snapshot.get("materials", {}).get(name)
+    if material is None:
+        return {"missing_material": name}
+    decimals = max(0, -math.floor(math.log10(tolerance))) if tolerance and tolerance > 0 else None
+    if not material.get("use_nodes"):
+        diffuse = material.get("diffuse_color")
+        if decimals is not None:
+            diffuse = _quantize(diffuse, decimals)
+        return {"use_nodes": False, "diffuse_color": diffuse,
+                "blend_method": material.get("blend_method")}
+    tree = material.get("node_tree") or {}
+    links = tree.get("links", [])
+    # Ignore inert nodes disconnected from the active shader output.
+    raw_nodes, reachable = _reachable_nodes(tree)
     ui_properties = {
         "name", "label", "width", "height", "hide", "select", "show_options",
         "show_preview", "show_texture", "use_custom_color", "color_tag",
@@ -161,7 +186,7 @@ def _material_content(snapshot, name):
             image = node["image"]
             item["image"] = ({k: v for k, v in image.items() if k != "name"}
                              if isinstance(image, dict) else image)
-        return item
+        return _quantize(item, decimals) if decimals is not None else item
     node_hash = {name: _canonical_hash(content(raw_nodes[name])) for name in reachable}
     shader_links = sorted(
         [node_hash[link["from_node"]], link.get("from_socket"),
@@ -194,8 +219,8 @@ def changed_material_slots(baseline: Mapping, candidate: Mapping, tolerance=1e-6
         for index in range(max(len(old_slots), len(new_slots))):
             old_name = old_slots[index] if index < len(old_slots) else None
             new_name = new_slots[index] if index < len(new_slots) else None
-            if not _same(_material_content(baseline, old_name),
-                         _material_content(candidate, new_name), tolerance):
+            if not _same(_material_content(baseline, old_name, tolerance),
+                         _material_content(candidate, new_name, tolerance), tolerance):
                 changed.add((name, index))
         old_indices = _polygon_indices(old_objects[name])
         new_indices = _polygon_indices(new_objects[name])
@@ -257,7 +282,11 @@ def hygiene_metrics(baseline: Mapping, candidate: Mapping, creation_soft_limit=1
 
 def linear_rgb_to_lab(color):
     """Convert Blender linear Rec.709/D65 RGB to CIELAB; alpha is ignored."""
+    if len(color) < 3:
+        raise ValueError("Expected RGB color with at least 3 channels")
     r, g, b = (float(value) for value in color[:3])
+    if not all(math.isfinite(channel) for channel in (r, g, b)):
+        raise ValueError("RGB channels must be finite numbers")
     x = (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047
     y = 0.2126729 * r + 0.7151522 * g + 0.0721750 * b
     z = (0.0193339 * r + 0.1191920 * g + 0.9503041 * b) / 1.08883
@@ -331,7 +360,22 @@ def _linear_from_srgb_hex(value):
 
 
 def _principled_inputs(material):
-    """Read Blender probe's list of Principled nodes and linked socket metadata."""
+    """Read reachable Principled BSDF inputs, falling back to legacy probe fields."""
+    tree = material.get("node_tree") or {}
+    if tree.get("nodes"):
+        _, reachable = _reachable_nodes(tree)
+        for node in tree.get("nodes", []):
+            if node.get("name") in reachable and node.get("type") == "ShaderNodeBsdfPrincipled":
+                extracted = {}
+                for socket in node.get("inputs", []):
+                    key = socket.get("name") or socket.get("identifier")
+                    if key and "default_value" in socket:
+                        extracted[key] = {
+                            "value": socket.get("default_value"),
+                            "linked": bool(socket.get("linked", False)),
+                        }
+                if extracted:
+                    return extracted
     nodes = material.get("principled", [])
     if isinstance(nodes, dict):
         return nodes
@@ -340,7 +384,6 @@ def _principled_inputs(material):
     first = nodes[0]
     result = dict(first.get("inputs", {}))
     name = first.get("node")
-    tree = material.get("node_tree") or {}
     for node in tree.get("nodes", []):
         if node.get("name") == name:
             for socket in node.get("inputs", []):
@@ -354,11 +397,13 @@ def _principled_inputs(material):
 def _texture_scale(material):
     """Return a directly comparable Noise/Wave Scale, if exactly one is present."""
     tree = material.get("node_tree") or {}
+    _, reachable = _reachable_nodes(tree)
     values = []
     for node in tree.get("nodes", []):
-        if node.get("type") in {"ShaderNodeTexNoise", "ShaderNodeTexWave"}:
+        if node.get("name") in reachable and node.get("type") in {"ShaderNodeTexNoise", "ShaderNodeTexWave"}:
             for socket in node.get("inputs", []):
-                if socket.get("name") == "Scale" and not socket.get("linked"):
+                key = socket.get("name") or socket.get("identifier")
+                if key == "Scale" and not socket.get("linked"):
                     values.append(socket.get("default_value"))
     return values[0] if len(values) == 1 and isinstance(values[0], (int, float)) else None
 
@@ -370,12 +415,13 @@ def _ramp_base_color(material):
     textures and more complex graphs intentionally remain non-comparable.
     """
     tree = material.get("node_tree") or {}
-    nodes = {node.get("name"): node for node in tree.get("nodes", [])}
-    principled_names = {name for name, node in nodes.items()
-                        if node.get("type") == "ShaderNodeBsdfPrincipled"}
+    nodes, reachable = _reachable_nodes(tree)
+    principled_names = {name for name in reachable
+                        if nodes[name].get("type") == "ShaderNodeBsdfPrincipled"}
     for link in tree.get("links", []):
         if (link.get("to_node") in principled_names
-                and link.get("to_socket") == "Base Color"):
+                and link.get("to_socket") == "Base Color"
+                and link.get("from_node") in reachable):
             ramp = nodes.get(link.get("from_node"), {})
             if ramp.get("type") != "ShaderNodeValToRGB":
                 return None
@@ -415,7 +461,7 @@ def parameter_metrics(candidate: Mapping, target_specs: list[Mapping] | Mapping)
                 continue
             for index in spec.get("slots", [spec.get("slot", 0)]):
                 slots = _slot_names(obj)
-                mat_name = slots[index] if index < len(slots) else None
+                mat_name = slots[index] if 0 <= index < len(slots) else None
                 material = candidate.get("materials", {}).get(mat_name, {})
                 principled = _principled_inputs(material)
                 errors = {}
@@ -427,11 +473,14 @@ def parameter_metrics(candidate: Mapping, target_specs: list[Mapping] | Mapping)
                         value = _ramp_base_color(material)
                         color_source = "direct_color_ramp" if value is not None else None
                     if value is not None:
+                        de_tol = tolerance.get("delta_e_2000", 8.0)
+                        if not isinstance(de_tol, (int, float)) or isinstance(de_tol, bool) or de_tol <= 0:
+                            raise ValueError(f"Invalid delta_e_2000 tolerance: {de_tol}")
                         de = delta_e_2000(linear_rgb_to_lab(value),
                                           linear_rgb_to_lab(params["base_color_linear"]))
                         errors["delta_e_2000"] = de
                         errors["color_source"] = color_source
-                        quality.append(max(0.0, 1.0 - de / (2.5 * tolerance.get("delta_e_2000", 8.0))))
+                        quality.append(max(0.0, 1.0 - de / (2.5 * de_tol)))
                 for key, scale in (("roughness", 0.5), ("metallic", 0.5)):
                     if key in params:
                         value = _socket_value(principled, key.capitalize())
@@ -439,7 +488,14 @@ def parameter_metrics(candidate: Mapping, target_specs: list[Mapping] | Mapping)
                             error = abs(float(value) - float(params[key]))
                             errors[key + "_absolute_error"] = error
                             threshold = tolerance.get(key)
-                            quality.append(max(0.0, 1.0 - error / (2.5 * threshold if threshold else scale)))
+                            if threshold is not None:
+                                if (not isinstance(threshold, (int, float))
+                                        or isinstance(threshold, bool) or threshold <= 0):
+                                    raise ValueError(f"Invalid {key} tolerance: {threshold}")
+                                denom = 2.5 * threshold
+                            else:
+                                denom = scale
+                            quality.append(max(0.0, 1.0 - error / denom))
                 if "texture_scale" in params:
                     actual_scale = _texture_scale(material)
                     if actual_scale is not None:
@@ -502,7 +558,17 @@ def _masked_image_metrics(reference_pixels, candidate_pixels, width, height, mas
                      / ((mx * mx + my * my + c1) * (vx + vy + c2)))
             scores.append(score)
             weights.append(len(indices))
-    ssim = sum(s * w for s, w in zip(scores, weights)) / sum(weights) if weights else 0.0
+    if not weights:
+        xs = [_luma(reference_pixels[i]) for i in chosen]
+        ys = [_luma(candidate_pixels[i]) for i in chosen]
+        mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+        vx = sum((x - mx) ** 2 for x in xs) / len(xs)
+        vy = sum((y - my) ** 2 for y in ys) / len(ys)
+        cov = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / len(xs)
+        ssim = ((2 * mx * my + c1) * (2 * cov + c2)
+                / ((mx * mx + my * my + c1) * (vx + vy + c2)))
+    else:
+        ssim = sum(s * w for s, w in zip(scores, weights)) / sum(weights)
     return {"pixels": count, "mae": mae, "rmse": rmse, "ssim_8x8": ssim}
 
 
